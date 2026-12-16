@@ -1,6 +1,8 @@
 package li.cil.sedna.riscv.device;
 
 import it.unimi.dsi.fastutil.ints.Int2LongArrayMap;
+import it.unimi.dsi.fastutil.ints.Int2LongMap;
+import it.unimi.dsi.fastutil.ints.Int2LongMaps;
 import it.unimi.dsi.fastutil.ints.Int2ObjectArrayMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import li.cil.ceres.api.Serialized;
@@ -159,10 +161,11 @@ public final class R5CoreLocalInterrupter implements Steppable, InterruptSource,
     }
 
     private void checkTimeComparators() {
-        mtimecmps.forEach((hartId, mtimecmp) -> {
-            if (Long.compareUnsigned(mtimecmp, rtc.getTime()) <= 0) {
-                mtips.get((int) hartId).raiseInterrupt();
+        final long time = rtc.getTime();
+        for (final Int2LongMap.Entry entry : Int2LongMaps.fastIterable(mtimecmps)) {
+            if (Long.compareUnsigned(entry.getLongValue(), time) <= 0) {
+                mtips.get(entry.getIntKey()).raiseInterrupt();
             }
-        });
+        }
     }
 }
