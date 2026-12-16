@@ -1,6 +1,6 @@
 package li.cil.sedna.device.block;
 
-import it.unimi.dsi.fastutil.ints.Int2ObjectArrayMap;
+import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import li.cil.ceres.api.Serialized;
 import li.cil.sedna.api.device.BlockDevice;
 
@@ -35,8 +35,7 @@ public final class SparseBlockDevice implements BlockDevice {
         this.blockSize = blockSize;
         this.readonly = readonly;
 
-        final int blockCount = Math.max(1, (int) (lower.getCapacity() / blockSize));
-        blocks = new SparseBlockMap(blockCount);
+        blocks = new SparseBlockMap();
     }
 
     public int getBlockCount() {
@@ -75,7 +74,10 @@ public final class SparseBlockDevice implements BlockDevice {
         return (long) index * blockSize;
     }
 
-    public static final class SparseBlockMap extends Int2ObjectArrayMap<byte[]> {
+    public static final class SparseBlockMap extends Int2ObjectOpenHashMap<byte[]> {
+        public SparseBlockMap() {
+        }
+
         public SparseBlockMap(final int capacity) {
             super(capacity);
         }
